@@ -1,0 +1,30 @@
+@startgantt
+skinparam dpi 170
+skinparam defaultFontName "DejaVu Sans"
+<style>
+ganttDiagram {
+  task { BackGroundColor #B22222; LineColor #7A1515; FontSize 12 }
+  separator { FontSize 12; FontStyle bold; LineColor #888888 }
+  timeline { FontSize 11 }
+  arrow { LineColor #555555 }
+}
+</style>
+language fr
+printscale weekly
+Project starts 2026-11-02
+-- Étude préalable --
+[Étude de l'existant et cahier des charges] starts 2026-11-02 and lasts 3 weeks
+[Analyse des datasets (Kaggle)] starts 2026-11-02 and lasts 2 weeks
+-- Conception --
+[Diagrammes UML et architecture] starts 2026-11-23 and lasts 3 weeks
+-- Réalisation (sprints de deux semaines) --
+[Sprint 1 : Eureka, Config, Gateway, user-service] as [S1] starts 2026-12-07 and lasts 2 weeks
+[Sprint 2 : offre-service, candidature-service] as [S2] starts at [S1]'s end and lasts 2 weeks
+[Sprint 3 : ai-service (CV, matching, sentiment)] as [S3] starts at [S2]'s end and lasts 2 weeks
+[Sprint 4 : review-service, classement, front-end] as [S4] starts at [S3]'s end and lasts 2 weeks
+-- Test et validation --
+[Tests du service IA et des API] starts 2027-01-11 and lasts 3 weeks
+[Scénario de bout en bout, Docker Compose] starts at [S4]'s end and lasts 2 weeks
+-- Rédaction --
+[Rédaction du rapport et préparation de la soutenance] starts 2027-02-01 and lasts 4 weeks
+@endgantt

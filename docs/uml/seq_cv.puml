@@ -1,0 +1,72 @@
+@startuml
+!include _style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 6
+autonumber "0."
+actor "Collaborateur" as C
+boundary "Page Offre\n(React)" as UI
+control "API Gateway" as GW
+control "Candidature\nController" as CC
+participant "offre-service\n(OffreClient)" as OS
+entity "Candidature\nRepository" as R
+database "candidatures_db\n+ volume CV" as DB
+control "AnalyseService\n«@Async»" as AN
+participant "ai-service\n(FastAPI)" as AI
+participant "user-service\n(UserClient)" as US
+
+C -> UI : choisir le PDF + message,\n« Envoyer ma candidature »
+activate UI
+UI -> GW : POST /api/candidatures/cv\n(multipart, jeton JWT)
+activate GW
+GW -> CC : parCV(file, offreId, message)\n+ en-têtes X-User-*
+activate CC
+alt fichier absent ou non PDF
+  CC --> GW : 400 « Le CV doit être un fichier PDF »
+else fichier PDF
+  CC -> OS : getOffre(offreId)
+  activate OS
+  OS --> CC : OffreDto
+  deactivate OS
+  alt offre clôturée
+    CC --> GW : 400 « Cette offre est clôturée »
+  else déjà postulé (existsByCollaborateurIdAndOffreId)
+    CC --> GW : 409 « Vous avez déjà postulé à cette offre »
+  else candidature valide
+    CC -> DB : écrire le PDF (UUID.pdf)
+    CC -> R : save(candidature, statut = EN_ATTENTE)
+    activate R
+    R -> DB : INSERT
+    R --> CC : candidature
+    deactivate R
+    CC ->> AN : analyser(id)
+    CC --> GW : 201 Created (candidature)
+  end
+end
+deactivate CC
+GW --> UI : réponse
+deactivate GW
+UI --> C : confirmation ou message d'erreur
+deactivate UI
+
+group Traitement asynchrone protégé par un circuit breaker
+  activate AN
+  AN -> R : findById(id)
+  AN -> AI : POST /cv/analyze (PDF)
+  activate AI
+  AI --> AN : texte, compétences, catégorie, expérience
+  deactivate AI
+  AN -> OS : getOffre(offreId)
+  AN -> AI : POST /match (texte offre, profil)
+  activate AI
+  AI --> AN : score, compétences communes
+  deactivate AI
+  AN -> R : save(catégorie, score, analyseTerminee = true)
+  AN -> US : PUT /internal/collaborateurs/{id}/profil-ia
+  deactivate AN
+end
+note over AN, AI
+  Si le service IA est indisponible, le circuit breaker
+  renvoie le repli : la candidature reste enregistrée sans score.
+end note
+@enduml

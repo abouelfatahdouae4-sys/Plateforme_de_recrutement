@@ -1,0 +1,25 @@
+server:
+  port: 8082
+  error:
+    # renvoie le message des erreurs métier au front-end
+    include-message: always
+spring:
+  application:
+    name: offre-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:9999}
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:offres-db}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true

@@ -1,0 +1,53 @@
+@startuml
+!include _style.iuml
+left to right direction
+skinparam actorStyle default
+actor "Visiteur" as V
+actor "Collaborateur" as C
+actor "Association" as A
+actor "Administrateur" as AD
+C -up-|> V
+A -up-|> V
+rectangle "Plateforme intelligente de recrutement" {
+  together {
+  usecase "Consulter et rechercher\nles offres" as UC1
+  usecase "Consulter le classement\ndes associations" as UC2
+  usecase "S'inscrire" as UC3
+  usecase "S'authentifier" as UC4
+  usecase "Gérer son profil" as UC5
+  usecase "Postuler à une offre" as UC6
+  usecase "Déposer une\ndemande spontanée" as UC7
+  usecase "Suivre ses candidatures" as UC8
+  usecase "Laisser un avis" as UC9
+  usecase "Gérer ses offres" as UC10
+  usecase "Traiter les candidatures reçues" as UC11
+  }
+  usecase "Valider ou bloquer\nune association" as UC12
+  usecase "Modérer les avis signalés" as UC13
+  usecase "Segmenter les collaborateurs" as UC14
+  usecase "Analyser et classer\nle candidat" as IA1
+  usecase "Calculer le score\nde compatibilité" as IA2
+  usecase "Analyser le sentiment\net recalculer le classement" as IA3
+}
+V -- UC1
+V -- UC2
+V -- UC3
+C -- UC4
+C -- UC5
+C -- UC6
+C -- UC7
+C -- UC8
+C -- UC9
+A -- UC4
+A -- UC5
+A -- UC10
+A -- UC11
+AD -- UC12
+AD -- UC13
+AD -- UC14
+AD -- UC4
+UC6 ..> IA1 : <<include>>
+UC6 ..> IA2 : <<include>>
+UC7 ..> IA1 : <<include>>
+UC9 ..> IA3 : <<include>>
+@enduml

@@ -1,0 +1,21 @@
+!theme plain
+skinparam dpi 170
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam ArrowColor #222222
+skinparam ArrowFontSize 11
+skinparam roundCorner 6
+skinparam NoteBackgroundColor #FFFBEA
+skinparam NoteBorderColor #B8A04A
+skinparam packageStyle rectangle
+skinparam state {
+  StartColor #000000
+  EndColor #000000
+}
+skinparam activity {
+  StartColor #000000
+  EndColor #000000
+  DiamondBackgroundColor #FFFFFF
+}
+skinparam swimlaneTitleFontStyle bold

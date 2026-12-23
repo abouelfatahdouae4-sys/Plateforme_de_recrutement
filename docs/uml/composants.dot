@@ -1,0 +1,44 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.45, ranksep=0.65, fontname="DejaVu Sans", dpi=170, splines=true, newrank=true];
+  node  [fontname="DejaVu Sans", fontsize=11, shape=box, style=rounded, margin="0.15,0.07"];
+  edge  [fontname="DejaVu Sans", fontsize=9.5, arrowsize=0.7];
+  FE  [label="«component»\nFront-end React (SPA)"];
+  IAPI [shape=box, style="dashed", label="«interface»\nAPI REST /api"];
+  GW  [label="«component»\nAPI Gateway\n(Spring Cloud Gateway + filtre JWT)"];
+  EU  [label="«component»\ndiscovery-service\n(Eureka)"];
+  CF  [label="«component»\nconfig-service\n(Spring Cloud Config)"];
+  US  [label="«component»\nuser-service"];
+  OS  [label="«component»\noffre-service"];
+  CS  [label="«component»\ncandidature-service"];
+  RS  [label="«component»\nreview-service"];
+  AI  [label="«component»\nai-service\n(Python, FastAPI)"];
+  IU  [style=dashed, label="«interface»\nIProfil\n/internal/collaborateurs/{id}/profil-ia\n/internal/associations/{id}/score"];
+  IO  [style=dashed, label="«interface»\nIOffre\nGET /api/offres/{id}"];
+  IC  [style=dashed, label="«interface»\nIVerification\n/internal/candidatures/verifier"];
+  IIA [style=dashed, label="«interface»\nIAnalyseIA\n/cv/analyze · /match\n/sentiment · /segment"];
+  DB  [shape=cylinder, style=solid, label="MySQL 8\nusers_db · offres_db · candidatures_db · reviews_db"];
+  {rank=same; FE;}
+  {rank=same; GW; EU; CF;}
+  {rank=same; US; OS; CS; RS; AI;}
+  {rank=same; IU; IO; IC; IIA;}
+  FE -> IAPI [style=dashed, label=" «use» HTTP / JSON"];
+  IAPI -> GW [dir=back, arrowtail=onormal, style=dashed, label=" réalise"];
+  GW -> CF [style=dashed, label="configuration"];
+  CF -> EU [style=invis];
+  GW -> EU [style=dashed, label="découverte", constraint=false];
+  GW -> US [label="lb://"]; GW -> OS [label="lb://"]; GW -> CS [label="lb://"]; GW -> RS [label="lb://"]; GW -> AI [label="/api/ai/**"];
+  US -> OS -> CS -> RS -> AI [style=invis];
+  IU -> IO -> IC -> IIA [style=invis];
+  IU -> US [dir=back, arrowtail=onormal, style=dashed];
+  IO -> OS [dir=back, arrowtail=onormal, style=dashed];
+  IC -> CS [dir=back, arrowtail=onormal, style=dashed];
+  IIA -> AI [dir=back, arrowtail=onormal, style=dashed];
+  CS -> IO [style=dashed, label="«use»"];
+  CS -> IU [style=dashed, label="«use»"];
+  CS -> IIA [style=dashed, label="«use»"];
+  RS -> IC [style=dashed, label="«use»"];
+  RS -> IU [style=dashed, label="«use»"];
+  RS -> IIA [style=dashed, label="«use»"];
+  IO -> DB [style=invis]; IC -> DB [style=invis];
+  US -> DB [label="JDBC"]; OS -> DB [label="JDBC"]; CS -> DB [label="JDBC"]; RS -> DB [label="JDBC"];
+}

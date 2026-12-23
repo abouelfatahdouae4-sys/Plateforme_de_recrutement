@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.9, ranksep=0.9, fontname="DejaVu Sans", dpi=170, splines=true];
+  node  [shape=box, style="rounded", fontname="DejaVu Sans", fontsize=11, margin="0.15,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=10, arrowsize=0.7];
+  C   [label="«actor»\n:Collaborateur", shape=box, style="rounded,dashed"];
+  UI  [label=<<u>:FormulaireCandidature</u><br/>«boundary»>];
+  GW  [label=<<u>:API Gateway</u>>];
+  CC  [label=<<u>:CandidatureController</u><br/>«control»>];
+  OC  [label=<<u>:OffreClient</u><br/>«Feign»>];
+  R   [label=<<u>:CandidatureRepository</u><br/>«entity»>];
+  AN  [label=<<u>:AnalyseService</u><br/>«control»>];
+  AI  [label=<<u>:AiClient</u>>];
+  UC  [label=<<u>:UserClient</u><br/>«Feign»>];
+  {rank=same; C; UI; GW; CC;}
+  {rank=same; OC; R; AN;}
+  {rank=same; AI; UC;}
+  C  -> UI [label=" 1 : déposerCV(pdf, message) "];
+  UI -> GW [label=" 2 : POST /api/candidatures/cv "];
+  GW -> CC [label=" 3 : parCV(file, offreId, message) "];
+  CC -> OC [label=" 4 : getOffre(offreId) "];
+  CC -> R  [label=" 5 : save(candidature) "];
+  CC -> AN [label=" 6 : analyser(id) «async» ", style=dashed];
+  AN -> R  [label=" 6.1 : findById(id)\l 6.5 : save(candidature)\l"];
+  AN -> AI [label=" 6.2 : analyserCV(pdf, nom)\l 6.4 : matching(offre, profil)\l"];
+  AN -> OC [label=" 6.3 : getOffre(offreId) ", constraint=false];
+  AN -> UC [label=" 6.6 : majProfilIA(id, profil) "];
+}

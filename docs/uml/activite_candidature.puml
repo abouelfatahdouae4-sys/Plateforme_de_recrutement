@@ -1,0 +1,45 @@
+@startuml
+!include _style.iuml
+|Collaborateur|
+start
+:Choisir une offre;
+:Déposer un CV ou remplir le formulaire;
+|Plateforme|
+:Vérifier le fichier, l'offre et les doublons;
+if (Candidature valide ?) then (non)
+  |Collaborateur|
+  :Afficher le message d'erreur;
+  stop
+else (oui)
+  |Plateforme|
+  :Enregistrer la candidature (EN_ATTENTE);
+  fork
+    |Collaborateur|
+    :Recevoir la confirmation;
+  fork again
+    |Plateforme|
+    if (Service IA disponible ?\n(circuit breaker fermé)) then (oui)
+      |Service IA|
+      :Extraire le texte et classer le profil;
+      :Calculer le score de compatibilité;
+      |Plateforme|
+      :Enregistrer le domaine et le score;
+    else (non)
+      |Plateforme|
+      :Conserver la candidature sans score;
+    endif
+  end fork
+endif
+|Association|
+:Consulter les candidatures triées par score;
+if (Décision ?) then (accepter)
+  :Accepter la candidature;
+else (refuser)
+  :Refuser la candidature;
+endif
+|Plateforme|
+:Mettre à jour le statut;
+|Collaborateur|
+:Consulter le nouveau statut;
+stop
+@enduml

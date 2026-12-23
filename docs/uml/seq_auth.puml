@@ -1,0 +1,60 @@
+@startuml
+!include _style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 12
+autonumber "0."
+actor "Utilisateur" as U
+boundary "Page Connexion\n(React)" as UI
+control "API Gateway\n(JwtAuthenticationFilter)" as GW
+control "AuthController\n(user-service)" as AC
+entity "UtilisateurRepository" as R
+database "users_db" as DB
+control "JwtService" as JS
+control "Microservice\nconcerné" as MS
+
+U -> UI : saisir(e-mail, mot de passe)
+activate UI
+UI -> GW : POST /api/auth/login
+activate GW
+note right of GW : chemin public :\npas de jeton exigé
+GW -> AC : login(LoginRequest)
+activate AC
+AC -> R : findByEmail(email)
+activate R
+R -> DB : SELECT … WHERE email = ?
+activate DB
+DB --> R : ligne utilisateur
+deactivate DB
+R --> AC : Optional<Utilisateur>
+deactivate R
+alt utilisateur trouvé et BCrypt.matches(mot de passe, empreinte)
+  AC -> JS : generer(utilisateur)
+  activate JS
+  JS --> AC : jeton JWT signé (HS384, 24 h)
+  deactivate JS
+  AC --> GW : 200 OK {token, utilisateur}
+  GW --> UI : 200 OK {token, utilisateur}
+  UI -> UI : stocker le jeton (localStorage)
+  UI --> U : espace selon le rôle
+else e-mail inconnu ou mot de passe incorrect
+  AC --> GW : 401 « E-mail ou mot de passe incorrect »
+  deactivate AC
+  GW --> UI : 401
+  UI --> U : message d'erreur
+end
+deactivate GW
+== Requêtes suivantes ==
+U -> UI : action protégée
+UI -> GW : requête + Authorization: Bearer <jeton>
+activate GW
+GW -> GW : vérifier signature et expiration
+alt jeton valide
+  GW -> MS : requête + en-têtes X-User-Id, X-User-Role, …
+  note left of MS : les en-têtes X-User-* envoyés\npar le client sont supprimés
+else jeton absent ou invalide (route protégée)
+  GW --> UI : 401 Unauthorized
+end
+deactivate GW
+deactivate UI
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "En attente (EN_ATTENTE)" as EA {
+  state "Analyse IA en cours\nanalyseTerminee = false" as AC
+  state "Analysée\nanalyseTerminee = true" as AN
+  state "Sans score\n(IA indisponible)" as SS
+  [*] --> AC
+  AC --> AN : analyse terminée
+  AC --> SS : échec / circuit ouvert
+}
+state "Acceptée (ACCEPTEE)" as ACC
+state "Refusée (REFUSEE)" as REF
+[*] --> EA : soumettre [offre ouverte,\npas de doublon]
+EA --> ACC : accepter
+EA --> REF : refuser
+ACC --> REF : refuser
+REF --> ACC : accepter
+@enduml

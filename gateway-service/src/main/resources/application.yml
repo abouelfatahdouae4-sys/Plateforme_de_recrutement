@@ -1,0 +1,48 @@
+server:
+  port: 8888
+spring:
+  application:
+    name: gateway-service
+  config:
+    import: optional:configserver:${CONFIG_URL:http://localhost:9999}
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+      routes:
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/auth/**,/api/users/**
+        - id: offre-service
+          uri: lb://OFFRE-SERVICE
+          predicates:
+            - Path=/api/offres/**
+        - id: candidature-service
+          uri: lb://CANDIDATURE-SERVICE
+          predicates:
+            - Path=/api/candidatures/**
+        - id: review-service
+          uri: lb://REVIEW-SERVICE
+          predicates:
+            - Path=/api/reviews/**
+        - id: ai-service
+          # Le service Python n'est pas inscrit dans Eureka : on l'appelle par son URL
+          uri: ${AI_URL:http://localhost:8000}
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=2
+app:
+  jwt:
+    secret: ${JWT_SECRET:changez-moi-cette-cle-secrete-de-32-caracteres-min}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
+  instance:
+    prefer-ip-address: true

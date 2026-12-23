@@ -1,0 +1,17 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "Visible" as VIS {
+  state "Sentiment en attente\nsentiment = null" as SA
+  state "Sentiment analysé\n(positif, neutre, négatif)" as SAN
+  [*] --> SA
+  SA --> SAN : réponse du service IA
+}
+state "Signalé\nsignale = true" as SIG
+state "Masqué\nmasque = true" as MAS
+[*] --> VIS : publier [candidature acceptée,\npremier avis]
+VIS --> SIG : signaler
+SIG --> VIS : conserver (administrateur)
+SIG --> MAS : masquer (administrateur)
+note bottom of MAS : exclu de la page de l'association\net du calcul du classement
+@enduml

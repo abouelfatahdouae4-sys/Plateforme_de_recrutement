@@ -1,0 +1,12 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "En attente de validation\nestValidee = false" as EA
+state "Validée\nestValidee = true" as V
+state "Bloquée\nestValidee = false" as B
+[*] --> EA : s'inscrire
+EA --> V : valider (administrateur)
+V --> B : bloquer (administrateur)
+B --> V : valider (administrateur)
+note bottom of V : le nouvel état est pris en compte\nà la prochaine connexion (claim « valide » du JWT)
+@enduml

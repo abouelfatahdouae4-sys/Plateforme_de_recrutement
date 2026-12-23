@@ -1,0 +1,40 @@
+@startuml
+!include _style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+autonumber "0."
+actor "Association" as A
+boundary "Espace association\n(React)" as UI
+control "API Gateway" as GW
+control "OffreController\n(offre-service)" as OC
+entity "OffreRepository" as R
+database "offres_db" as DB
+
+A -> UI : « + Publier une offre », saisir le formulaire
+activate UI
+UI -> GW : POST /api/offres (jeton JWT)
+activate GW
+GW -> GW : vérifier le jeton,\nextraire rôle et claim « valide »
+GW -> OC : publier(offre) + X-User-Role, X-User-Valide
+activate OC
+alt rôle différent de ASSOCIATION
+  OC --> GW : 403 « Accès réservé au rôle ASSOCIATION »
+else association non validée
+  OC --> GW : 403 « Votre association doit être validée… »
+else titre, description ou type manquant (@Valid)
+  OC --> GW : 400 Bad Request
+else offre valide
+  OC -> OC : associationId, associationNom,\nestOuverte = true, datePublication
+  OC -> R : save(offre)
+  activate R
+  R -> DB : INSERT
+  R --> OC : offre
+  deactivate R
+  OC --> GW : 201 Created (offre)
+end
+deactivate OC
+GW --> UI : réponse
+deactivate GW
+UI --> A : offre ajoutée à « Mes offres » ou message d'erreur
+deactivate UI
+@enduml

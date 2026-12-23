@@ -1,0 +1,23 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Administrateur" as AD
+rectangle "Plateforme intelligente de recrutement" {
+  usecase "S'authentifier" as AUTH
+  usecase "Valider ou bloquer\nune association" as VAL
+  usecase "Modérer les avis signalés" as MODA
+  usecase "Masquer un avis" as MAS
+  usecase "Conserver un avis" as GAR
+  usecase "Segmenter les collaborateurs" as SEG
+  usecase "Enregistrer les segments\ndans les profils" as ENR
+  usecase "Recalculer le classement" as REC
+}
+AD -- AUTH
+AD -- VAL
+AD -- MODA
+AD -- SEG
+MAS -up-|> MODA
+GAR -up-|> MODA
+MODA ..> REC : <<include>>
+ENR ..> SEG : <<extend>>
+@enduml

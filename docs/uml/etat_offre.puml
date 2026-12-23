@@ -1,0 +1,11 @@
+@startuml
+!include _style.iuml
+hide empty description
+state "Ouverte\nestOuverte = true" as O
+state "Clôturée\nestOuverte = false" as F
+[*] --> O : publier [association validée]
+O --> O : modifier
+O --> F : clôturer
+F --> F : modifier
+note right of F : n'apparaît plus dans la recherche\net refuse les nouvelles candidatures
+@enduml

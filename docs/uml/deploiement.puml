@@ -1,0 +1,69 @@
+@startuml
+!include _style.iuml
+skinparam linetype polyline
+skinparam nodesep 25
+skinparam ranksep 45
+node "«device»\nOrdinateur / Smartphone" as PC {
+  node "«executionEnvironment»\nNavigateur web" as NAV {
+    artifact "application React\n(index.html, bundle JS)" as APP
+  }
+}
+node "«device»\nServeur hôte" as SRV {
+  node "«executionEnvironment»\nDocker Engine (réseau Docker Compose)" as DK {
+    node "«container» frontend\nNginx 1.27 · port 3000" as N1 {
+      artifact "build React" as A1
+    }
+    node "«container» gateway-service\nJRE 21 · port 8888" as N2 {
+      artifact "gateway-service.jar" as A2
+    }
+    node "«container» discovery-service\nJRE 21 · port 8761" as N3 {
+      artifact "discovery-service.jar" as A3
+    }
+    node "«container» config-service\nJRE 21 · port 9999" as N4 {
+      artifact "config-service.jar" as A4
+      artifact "config-repo/application.yml" as A4b
+    }
+    node "«container» user-service\nJRE 21 · port 8081" as N5 {
+      artifact "user-service.jar" as A5
+    }
+    node "«container» offre-service\nJRE 21 · port 8082" as N6 {
+      artifact "offre-service.jar" as A6
+    }
+    node "«container» candidature-service\nJRE 21 · port 8083" as N7 {
+      artifact "candidature-service.jar" as A7
+      artifact "volume cv-data (PDF)" as A7b
+    }
+    node "«container» review-service\nJRE 21 · port 8084" as N8 {
+      artifact "review-service.jar" as A8
+    }
+    node "«container» ai-service\nPython 3.12 · port 8000" as N9 {
+      artifact "app FastAPI\n+ models/*.joblib" as A9
+    }
+    node "«container» mysql\nMySQL 8.4 · port 3306" as N10 {
+      database "users_db" as D1
+      database "offres_db" as D2
+      database "candidatures_db" as D3
+      database "reviews_db" as D4
+    }
+  }
+}
+PC -down- N1 : HTTP :3000
+N1 -down- N2 : REST API (proxy /api)
+N2 -left- N3 : Eureka
+N2 -right- N4 : config
+N2 -down- N5 : REST
+N2 -down- N6 : REST
+N2 -down- N7 : REST
+N2 -down- N8 : REST
+N5 -[hidden]right- N6
+N6 -[hidden]right- N7
+N7 -[hidden]right- N8
+N5 -down- N10 : JDBC
+N6 -down- N10 : JDBC
+N7 -down- N10 : JDBC
+N8 -down- N10 : JDBC
+N7 -down- N9 : REST
+N8 -down- N9 : REST
+N2 -down- N9 : REST /api/ai
+N10 -[hidden]right- N9
+@enduml

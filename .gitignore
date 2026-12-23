@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.iml
+.idea/
+.vscode/
+cvs/
+ai-service/models/*.joblib
+ai-service/data/Resume.csv

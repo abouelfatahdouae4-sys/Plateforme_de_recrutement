@@ -1,0 +1,29 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Association" as A
+rectangle "Plateforme intelligente de recrutement" {
+  usecase "S'authentifier" as AUTH
+  usecase "Gérer son profil" as P
+  usecase "Gérer ses offres" as GO
+  usecase "Publier une offre" as PUB
+  usecase "Modifier une offre" as MOD
+  usecase "Clôturer une offre" as CLO
+  usecase "Consulter les candidatures\nreçues (triées par score)" as CONS
+  usecase "Consulter le CV" as CV
+  usecase "Accepter ou refuser\nune candidature" as DEC
+}
+A -- AUTH
+A -- P
+A -- GO
+A -- CONS
+PUB -up-|> GO
+MOD -up-|> GO
+CLO -up-|> GO
+CV ..> CONS : <<extend>>
+DEC ..> CONS : <<extend>>
+note right of PUB
+  Réservé à une association
+  validée par l'administrateur.
+end note
+@enduml

@@ -1,0 +1,49 @@
+@startuml
+!include _style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+autonumber "0."
+actor "Administrateur" as AD
+boundary "Administration\n(React)" as UI
+control "API Gateway" as GW
+control "UserController\n(user-service)" as UC
+participant "ai-service\n(FastAPI /segment)" as AI
+database "users_db" as DB
+
+AD -> UI : onglet « Segmentation IA »,\n« Lancer la segmentation »
+activate UI
+UI -> GW : GET /api/users/collaborateurs
+activate GW
+GW -> UC : tousLesCollaborateurs()
+activate UC
+UC -> DB : SELECT collaborateurs
+UC --> GW : liste des collaborateurs
+deactivate UC
+GW --> UI : liste
+deactivate GW
+UI -> GW : POST /api/ai/segment {profils}
+activate GW
+GW -> AI : POST /segment (préfixe /api/ai retiré)
+activate AI
+AI -> AI : vectoriser (compétences + expérience)
+loop k = 2 à 5
+  AI -> AI : K-Means(k), score de silhouette
+end
+AI --> GW : k, silhouette, segments, descriptions
+deactivate AI
+GW --> UI : résultat
+deactivate GW
+UI --> AD : afficher les segments
+AD -> UI : « Enregistrer les segments »
+UI -> GW : PUT /api/users/collaborateurs/segments
+activate GW
+GW -> UC : enregistrerSegments(map id → segment)
+activate UC
+UC -> DB : UPDATE segment
+UC --> GW : 200 OK
+deactivate UC
+GW --> UI : 200 OK
+deactivate GW
+UI --> AD : segments enregistrés
+deactivate UI
+@enduml

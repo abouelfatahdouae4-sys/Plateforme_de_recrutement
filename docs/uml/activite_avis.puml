@@ -1,0 +1,41 @@
+@startuml
+!include _style.iuml
+|Collaborateur|
+start
+:Ouvrir la page de l'association;
+:Saisir une note et un commentaire;
+|Plateforme|
+if (Candidature acceptée par cette association ?) then (non)
+  |Collaborateur|
+  :Afficher le refus (403);
+  stop
+else (oui)
+  |Plateforme|
+  if (Avis déjà donné ?) then (oui)
+    |Collaborateur|
+    :Afficher le refus (409);
+    stop
+  else (non)
+    |Plateforme|
+    :Enregistrer l'avis;
+    fork
+      |Collaborateur|
+      :Voir l'avis publié;
+    fork again
+      |Plateforme|
+      if (Service IA disponible ?\n(circuit breaker fermé)) then (oui)
+        |Service IA|
+        :Calculer le sentiment;
+        |Plateforme|
+        :Enregistrer le sentiment;
+      else (non)
+        |Plateforme|
+        :Utiliser la note comme sentiment;
+      endif
+      :Recalculer les scores bayésiens;
+      :Transmettre le score à user-service;
+    end fork
+  endif
+endif
+stop
+@enduml

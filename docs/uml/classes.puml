@@ -1,0 +1,134 @@
+@startuml
+!include _style.iuml
+skinparam classAttributeIconSize 0
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 70
+hide circle
+abstract class Utilisateur {
+  - id : Long
+  - nom : String
+  - email : String
+  - motDePasse : String
+  - role : Role
+  - dateInscription : LocalDate
+  + sInscrire() : void
+  + seConnecter() : String
+  + modifierProfil() : void
+}
+class Collaborateur {
+  - telephone : String
+  - ville : String
+  - competences : String
+  - experienceAns : Integer
+  - niveauEtude : String
+  - typeSouhaite : String
+  - categorieIA : String
+  - segment : Integer
+  + postuler(offre : Offre) : Candidature
+  + deposerDemandeSpontanee(a : Association) : Candidature
+  + laisserAvis(a : Association, note : int, commentaire : String) : Review
+  + signalerAvis(avis : Review) : void
+}
+class Association {
+  - nomAssociation : String
+  - domaine : String
+  - ville : String
+  - description : String
+  - estValidee : boolean
+  - score : Double
+  - nbAvis : Integer
+  + publierOffre(offre : Offre) : Offre
+  + cloturerOffre(id : Long) : void
+  + accepterCandidature(id : Long) : void
+  + refuserCandidature(id : Long) : void
+}
+class Administrateur {
+  + validerAssociation(id : Long, valide : boolean) : void
+  + modererAvis(id : Long, masquer : boolean) : void
+  + lancerSegmentation() : void
+}
+class Offre {
+  - id : Long
+  - titre : String
+  - description : String
+  - competencesRequises : String
+  - type : TypeOffre
+  - ville : String
+  - domaine : String
+  - dateDebut : LocalDate
+  - dureeMois : Integer
+  - estOuverte : boolean
+  - datePublication : LocalDate
+  + modifier(maj : Offre) : void
+  + cloturer() : void
+}
+class Candidature {
+  - id : Long
+  - dateCandidature : LocalDateTime
+  - viaCV : boolean
+  - message : String
+  - competences : String
+  - experienceAns : Integer
+  - categorie : String
+  - scoreMatching : Double
+  - analyseTerminee : boolean
+  - statut : StatutCandidature
+  + changerStatut(s : StatutCandidature) : void
+  + isSpontanee() : boolean
+}
+class CV {
+  - cvFichier : String
+  - cvNomOriginal : String
+  - texteCV : String
+  + extraireTexte() : String
+}
+class Review {
+  - id : Long
+  - note : int
+  - commentaire : String
+  - sentiment : String
+  - scoreSentiment : Double
+  - dateAvis : LocalDateTime
+  - signale : boolean
+  - masque : boolean
+  + signaler() : void
+  + moderer(masquer : boolean) : void
+}
+class AssociationScore {
+  - nbAvis : int
+  - moyenne : double
+  - noteBayesienne : double
+  - sentimentMoyen : double
+  - score : double
+  + recalculer() : void
+}
+enum Role <<enumeration>> {
+  COLLABORATEUR
+  ASSOCIATION
+  ADMIN
+}
+enum TypeOffre <<enumeration>> {
+  BENEVOLE
+  CONTRAT
+}
+enum StatutCandidature <<enumeration>> {
+  EN_ATTENTE
+  ACCEPTEE
+  REFUSEE
+}
+Utilisateur <|-- Collaborateur
+Utilisateur <|-- Association
+Utilisateur <|-- Administrateur
+Association "1" -- "0..*" Offre : publie >
+Collaborateur "1" -- "0..*" Candidature : dépose >
+Offre "0..1" -- "0..*" Candidature : concerne <
+Association "1" -- "0..*" Candidature : reçoit >
+Candidature "1" *-- "0..1" CV : contient >
+Collaborateur "1" -- "0..*" Review : rédige >
+Association "1" -- "0..*" Review : reçoit >
+Association "1" -- "0..1" AssociationScore : classement >
+Utilisateur ..> Role
+Offre ..> TypeOffre
+Candidature ..> StatutCandidature
+@enduml

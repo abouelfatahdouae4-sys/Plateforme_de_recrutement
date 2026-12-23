@@ -1,0 +1,127 @@
+# Lancement complet : docker compose up --build
+# Front-end : http://localhost:3000 · Gateway : http://localhost:8888 · Eureka : http://localhost:8761
+
+# Docker Desktop n'a souvent que 2 Go de RAM : on limite la mémoire de chaque JVM
+# (sinon MySQL est tué par manque de mémoire et les services ne démarrent pas).
+x-jvm-opts: &jvm-opts "-Xms64m -Xmx160m -Xss512k -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1"
+
+x-java-env: &java-env
+  JAVA_TOOL_OPTIONS: *jvm-opts
+  EUREKA_URL: http://discovery-service:8761/eureka
+  CONFIG_URL: http://config-service:9999
+  JWT_SECRET: ${JWT_SECRET:-changez-moi-cette-cle-secrete-de-32-caracteres-min}
+  AI_URL: http://ai-service:8000
+  DB_USER: root
+  DB_PASSWORD: root
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=64M", "--innodb-log-buffer-size=8M", "--max-connections=60"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      retries: 10
+
+  discovery-service:
+    build: ./discovery-service
+    environment:
+      JAVA_TOOL_OPTIONS: *jvm-opts
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8761'"]
+      interval: 10s
+      retries: 10
+
+  config-service:
+    build: ./config-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_REPO: file:/config-repo
+      JAVA_TOOL_OPTIONS: *jvm-opts
+    volumes:
+      - ./config-repo:/config-repo
+    ports:
+      - "9999:9999"
+    depends_on:
+      discovery-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/9999'"]
+      interval: 10s
+      retries: 10
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./ai-service/models:/app/models
+
+  user-service:
+    build: ./user-service
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/users_db?createDatabaseIfNotExist=true
+    depends_on: &deps
+      mysql:
+        condition: service_healthy
+      config-service:
+        condition: service_healthy
+
+  offre-service:
+    build: ./offre-service
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/offres_db?createDatabaseIfNotExist=true
+    depends_on: *deps
+
+  candidature-service:
+    build: ./candidature-service
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/candidatures_db?createDatabaseIfNotExist=true
+      CV_DIR: /data/cvs
+    volumes:
+      - cv-data:/data/cvs
+    depends_on: *deps
+
+  review-service:
+    build: ./review-service
+    restart: on-failure
+    environment:
+      <<: *java-env
+      DB_URL: jdbc:mysql://mysql:3306/reviews_db?createDatabaseIfNotExist=true
+    depends_on: *deps
+
+  gateway-service:
+    build: ./gateway-service
+    restart: on-failure
+    environment:
+      <<: *java-env
+    ports:
+      - "8888:8888"
+    depends_on:
+      config-service:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - gateway-service
+
+volumes:
+  mysql-data:
+  cv-data:

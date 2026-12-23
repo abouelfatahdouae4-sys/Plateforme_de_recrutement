@@ -1,0 +1,27 @@
+digraph G {
+  graph [rankdir=TB, nodesep=0.5, ranksep=0.7, fontname="DejaVu Sans", dpi=170, newrank=true];
+  node [shape=box, style="rounded", fontname="DejaVu Sans", fontsize=11, margin="0.18,0.08"];
+  edge [fontname="DejaVu Sans", fontsize=9.5, arrowsize=0.7];
+  FE [label="Front-end React\n(servi par Nginx)"];
+  GW [label="API Gateway\nfiltre JWT + routage", style="rounded,bold"];
+  EU [label="Eureka (annuaire)\nConfig (configuration)"];
+  US [label="user-service\nusers_db"];
+  OS [label="offre-service\noffres_db"];
+  CS [label="candidature-service\ncandidatures_db + volume CV"];
+  RS [label="review-service\nreviews_db"];
+  AI [label="ai-service (Python)\nFastAPI + scikit-learn"];
+  {rank=same; GW; EU;}
+  {rank=same; OS; CS; RS;}
+  {rank=same; US; AI;}
+  FE -> GW [label=" HTTP /api + JWT"];
+  GW -> EU [style=dashed, label=" découverte"];
+  GW -> US; GW -> OS; GW -> CS; GW -> RS;
+  GW -> AI [label=" /api/ai/**"];
+  US -> AI [style=invis];
+  OS -> CS [dir=back, label="OpenFeign"];
+  CS -> RS [dir=back, label="OpenFeign\n(vérification)"];
+  CS -> AI [style=dashed, label="@Async +\ncircuit breaker"];
+  RS -> AI [style=dashed, label="@Async +\ncircuit breaker"];
+  CS -> US [style=dotted, label="profil IA\n(/internal)"];
+  RS -> US [style=dotted, label="score\n(/internal)"];
+}

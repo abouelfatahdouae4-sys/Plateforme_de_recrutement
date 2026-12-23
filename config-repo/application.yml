@@ -1,0 +1,16 @@
+# Configuration partagée par tous les microservices (servie par config-service)
+app:
+  jwt:
+    # Même secret que la gateway et user-service (au moins 32 caractères)
+    secret: ${JWT_SECRET:changez-moi-cette-cle-secrete-de-32-caracteres-min}
+    expiration-ms: 86400000
+  ai-service-url: ${AI_URL:http://localhost:8000}
+  classement:
+    seuil-confiance: 10
+    poids-note: 0.7
+    poids-sentiment: 0.3
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

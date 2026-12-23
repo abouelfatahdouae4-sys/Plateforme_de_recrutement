@@ -1,0 +1,68 @@
+@startuml
+!include _style.iuml
+hide footbox
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 6
+autonumber "0."
+actor "Collaborateur" as C
+boundary "Page Association\n(React)" as UI
+control "API Gateway" as GW
+control "Review\nController" as RC
+participant "candidature-service\n(CandidatureClient)" as CS
+entity "Review\nRepository" as R
+database "reviews_db" as DB
+control "SentimentService\n«@Async»" as SS
+participant "ai-service\n(FastAPI)" as AI
+control "Classement\nService" as CL
+participant "user-service\n(UserClient)" as US
+
+C -> UI : note (1 à 5) + commentaire,\n« Publier »
+activate UI
+UI -> GW : POST /api/reviews (jeton JWT)
+activate GW
+GW -> RC : publier(AvisRequest) + X-User-*
+activate RC
+RC -> CS : GET /internal/candidatures/verifier\n(collaborateurId, associationId)
+activate CS
+CS --> RC : true / false
+deactivate CS
+alt aucune candidature acceptée par cette association
+  RC --> GW : 403 Forbidden
+else avis déjà donné (existsByCollaborateurIdAndAssociationId)
+  RC --> GW : 409 Conflict
+else avis autorisé
+  RC -> R : save(avis)
+  activate R
+  R -> DB : INSERT
+  R --> RC : avis
+  deactivate R
+  RC ->> SS : analyser(id)
+  RC --> GW : 201 Created (avis)
+end
+deactivate RC
+GW --> UI : réponse
+deactivate GW
+UI --> C : avis publié ou message d'erreur
+deactivate UI
+
+group Traitement asynchrone protégé par un circuit breaker
+  activate SS
+  SS -> AI : POST /sentiment (texte, note)
+  activate AI
+  AI --> SS : sentiment, score (0 à 1)
+  deactivate AI
+  SS -> R : save(sentiment, scoreSentiment)
+  SS -> CL : recalculer()
+  activate CL
+  CL -> R : findByMasqueFalse()
+  CL -> CL : moyennes bayésiennes\n(note et sentiment)
+  CL -> DB : AssociationScoreRepository\n.save(score)
+  CL -> US : PUT /internal/associations/{id}/score
+  deactivate CL
+  deactivate SS
+end
+note over SS, AI
+  Si le service IA est indisponible, le sentiment reste vide
+  et le classement utilise la note de l'avis.
+end note
+@enduml

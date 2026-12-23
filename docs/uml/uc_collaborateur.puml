@@ -1,0 +1,38 @@
+@startuml
+!include _style.iuml
+left to right direction
+actor "Collaborateur" as C
+rectangle "Plateforme intelligente de recrutement" {
+  usecase "S'authentifier" as AUTH
+  usecase "Gérer son profil" as P
+  usecase "Postuler à une offre" as POST
+  usecase "Postuler par formulaire" as PF
+  usecase "Postuler par dépôt de CV" as PCV
+  usecase "Déposer une demande spontanée" as DS
+  usecase "Suivre ses candidatures" as SUI
+  usecase "Laisser un avis" as AV
+  usecase "Signaler un avis" as SIG
+  usecase "Analyser et classer le candidat" as IA1
+  usecase "Calculer le score de compatibilité" as IA2
+  usecase "Analyser le sentiment\net recalculer le classement" as IA3
+}
+C -- AUTH
+C -- P
+C -- POST
+C -- DS
+C -- SUI
+C -- AV
+C -- SIG
+PF -up-|> POST
+PCV -up-|> POST
+POST ..> IA1 : <<include>>
+POST ..> IA2 : <<include>>
+DS ..> IA1 : <<include>>
+AV ..> IA3 : <<include>>
+note right of AV
+  Uniquement si une candidature du
+  collaborateur a été acceptée par
+  cette association, un seul avis
+  par association.
+end note
+@enduml
